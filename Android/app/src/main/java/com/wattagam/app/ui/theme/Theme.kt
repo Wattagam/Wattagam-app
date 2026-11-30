@@ -13,6 +13,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -77,6 +78,12 @@ private fun textStyle(size: Int, height: Int, weight: FontWeight = FontWeight.No
     letterSpacing = if (weight == FontWeight.Bold) (-0.02).em else (-0.005).em,
 )
 
+// 컨트롤의 한글·숫자에 같은 위아래 행간을 준다.
+private fun labelStyle(size: Int, height: Int, weight: FontWeight = FontWeight.Normal) =
+    textStyle(size, height, weight).copy(
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+    )
+
 private val WattagamTypography = Typography(
     headlineLarge = textStyle(32, 40, FontWeight.Bold),
     headlineSmall = textStyle(24, 32, FontWeight.Bold),
@@ -85,9 +92,9 @@ private val WattagamTypography = Typography(
     bodyLarge = textStyle(16, 24),
     bodyMedium = textStyle(14, 22),
     bodySmall = textStyle(12, 18),
-    labelLarge = textStyle(15, 22, FontWeight.Medium),
-    labelMedium = textStyle(14, 21, FontWeight.Medium),
-    labelSmall = textStyle(12, 18),
+    labelLarge = labelStyle(15, 22, FontWeight.Medium),
+    labelMedium = labelStyle(14, 21, FontWeight.Medium),
+    labelSmall = labelStyle(12, 18),
 )
 
 @Composable

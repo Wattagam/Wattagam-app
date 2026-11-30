@@ -45,7 +45,7 @@ class ScreenReviewTest {
         "A-01-login" to @Composable { LoginScreen(onKakaoLogin = {}, sampleMode = false) },
         "A-02-map" to @Composable {
             MapScreen(
-                MapUiState("푸른캠퍼스 산책", places.map { MapPlaceUiState(it.id, it.order, it.name, it.checkpoint, it.stamped, it.latitude, it.longitude) }),
+                MapUiState(places.map { MapPlaceUiState(it.id, it.order, it.name, it.checkpoint, it.stamped, it.latitude, it.longitude) }),
                 onPlaceClick = {}, onTabSelect = {},
             )
         },

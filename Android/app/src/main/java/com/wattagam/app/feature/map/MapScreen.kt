@@ -61,7 +61,7 @@ data class MapPlaceUiState(
 /** 지도 위 한 점 (위도·경도) */
 data class MapPoint(val latitude: Double, val longitude: Double)
 
-data class MapUiState(val courseName: String, val places: List<MapPlaceUiState>) {
+data class MapUiState(val places: List<MapPlaceUiState>) {
     val stampedCount: Int get() = places.count { it.stamped }
 }
 
@@ -90,7 +90,7 @@ fun MapScreen(
             verticalArrangement = Arrangement.spacedBy(WattagamSpacing.Medium),
         ) {
             WalkHeading(
-                uiState.courseName,
+                stringResource(R.string.app_name),
                 stringResource(R.string.map_summary, uiState.places.size, uiState.stampedCount, uiState.places.size),
             )
             if (useKakaoMap && !mapFailed) {
@@ -170,7 +170,6 @@ private fun MapPreview() {
     WattagamTheme {
         MapScreen(
             MapUiState(
-                "푸른캠퍼스 산책",
                 listOf("310관", "도서관", "청룡연못").mapIndexed { i, name ->
                     MapPlaceUiState("p$i", i + 1, name, "장소 설명과 공개 기록 보기", stamped = i < 2, latitude = 0.0, longitude = 0.0)
                 },

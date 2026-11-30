@@ -68,7 +68,7 @@ fun PlaceStamp(name: String, earned: Boolean, modifier: Modifier = Modifier, siz
     val landmark = CampusLandmark.forName(name)
     val ink = if (earned) WattagamColors.StampInk else WattagamColors.Border
     // 이름 크기는 도장 크기와 글자 수를 따른다 (글자 크기 설정이 커져도, 이름이 길어도 안쪽 테두리 안에 들어가게)
-    val nameSize = with(LocalDensity.current) { (size * minOf(0.19f, 0.6f / name.length.coerceAtLeast(1))).toSp() }
+    val nameSize = with(LocalDensity.current) { (size * minOf(if (landmark == null) 0.19f else 0.145f, 0.6f / name.length.coerceAtLeast(1))).toSp() }
     Box(
         modifier
             .size(size)
@@ -100,7 +100,7 @@ fun PlaceStamp(name: String, earned: Boolean, modifier: Modifier = Modifier, siz
         if (showName) {
             Text(
                 name,
-                modifier = if (landmark != null) Modifier.offset(y = size * 0.20f) else Modifier,
+                modifier = if (landmark != null) Modifier.offset(y = size * 0.18f) else Modifier,
                 color = if (earned) WattagamColors.StampInk else WattagamColors.Muted,
                 style = MaterialTheme.typography.labelMedium.copy(fontSize = nameSize, lineHeight = nameSize, fontWeight = FontWeight.SemiBold),
                 maxLines = 1,

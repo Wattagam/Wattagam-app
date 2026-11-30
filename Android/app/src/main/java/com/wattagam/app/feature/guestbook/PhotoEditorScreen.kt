@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -44,21 +45,26 @@ fun PhotoEditorScreen(state: PhotoEditorUiState, onBack: () -> Unit, onClear: ()
         // 세로로 긴 사진이 아래 도구를 화면 밖으로 밀지 않게 높이를 제한하고 가운데에 둔다
         val maxCanvasHeight = LocalConfiguration.current.screenHeightDp.dp * PHOTO_MAX_SCREEN_FRACTION
         canvas(Modifier.fillMaxWidth().wrapContentWidth().heightIn(max = maxCanvasHeight).aspectRatio(photoAspect))
+        val symbolHeight = with(LocalDensity.current) { MaterialTheme.typography.titleLarge.lineHeight.toDp().coerceAtLeast(20.dp) }
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             DrawingTool.entries.forEach { tool ->
                 Column(Modifier.weight(1f).heightIn(min = 64.dp).clip(WattagamShapes.Field)
                     .background(if (tool == state.tool) StudioColors.Surface else Color.Transparent)
                     .selectable(tool == state.tool, role = Role.RadioButton, onClick = { onTool(tool) }).padding(8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)) {
-                    Icon(painterResource(if (tool == DrawingTool.Pen) R.drawable.bc_pen else R.drawable.bc_eraser), null,
-                        Modifier.size(20.dp), tint = if (tool == state.tool) Color.White else StudioColors.Muted)
+                    Box(Modifier.height(symbolHeight), contentAlignment = Alignment.Center) {
+                        Icon(painterResource(if (tool == DrawingTool.Pen) R.drawable.bc_pen else R.drawable.bc_eraser), null,
+                            Modifier.size(20.dp), tint = if (tool == state.tool) Color.White else StudioColors.Muted)
+                    }
                     Text(stringResource(if (tool == DrawingTool.Pen) R.string.bc_studio_pen else R.string.bc_eraser),
                         color = if (tool == state.tool) Color.White else StudioColors.Muted, style = MaterialTheme.typography.bodySmall)
                 }
             }
             TextButton(onClick = onAddText, modifier = Modifier.weight(1f).heightIn(min = 64.dp), contentPadding = PaddingValues(8.dp)) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(R.string.bc_studio_text_symbol), color = StudioColors.Muted, style = MaterialTheme.typography.titleLarge)
+                    Box(Modifier.height(symbolHeight), contentAlignment = Alignment.Center) {
+                        Text(stringResource(R.string.bc_studio_text_symbol), color = StudioColors.Muted, style = MaterialTheme.typography.titleLarge)
+                    }
                     Text(stringResource(R.string.bc_studio_text), color = StudioColors.Muted, style = MaterialTheme.typography.bodySmall)
                 }
             }
