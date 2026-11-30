@@ -132,7 +132,7 @@ private fun GuestbookCard(item: GuestbookCardUiState, modifier: Modifier, photoH
     ) {
         GuestbookPhoto(item.imageUrl, item.title, height = photoHeight)
         Text(item.title, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text(item.meta, style = MaterialTheme.typography.bodySmall, color = WattagamColors.Muted, maxLines = 1)
+        Text(item.meta, style = MaterialTheme.typography.bodySmall, color = WattagamColors.Muted)
     }
 }
 

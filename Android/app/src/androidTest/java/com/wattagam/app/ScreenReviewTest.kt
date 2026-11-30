@@ -2,16 +2,25 @@ package com.wattagam.app
 
 import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.platform.app.InstrumentationRegistry
 import com.wattagam.app.data.sample.SampleData
+import com.wattagam.app.feature.auth.LocationPermissionScreen
+import com.wattagam.app.feature.auth.NicknameScreen
 import com.wattagam.app.feature.auth.LoginScreen
 import com.wattagam.app.feature.gallery.GalleryScreen
 import com.wattagam.app.feature.gallery.GalleryUiState
+import com.wattagam.app.feature.gallery.GuestbookDetailScreen
+import com.wattagam.app.feature.gallery.GuestbookDetailUiState
 import com.wattagam.app.feature.map.MapPlaceUiState
 import com.wattagam.app.feature.map.MapScreen
 import com.wattagam.app.feature.map.MapUiState
@@ -43,9 +52,17 @@ class ScreenReviewTest {
 
     private val screens: List<Pair<String, @Composable () -> Unit>> = listOf(
         "A-01-login" to @Composable { LoginScreen(onKakaoLogin = {}, sampleMode = false) },
+        "A-01-nickname" to @Composable { NicknameScreen(false, "푸앙이와캠퍼스산책", {}, {}) },
+        "A-01-permission" to @Composable { LocationPermissionScreen({}, {}, {}) },
+        "D-detail" to @Composable {
+            GuestbookDetailScreen(
+                GuestbookDetailUiState("푸앙이와캠퍼스산책", "2026. 10. 27.", "중앙도서관", "캠퍼스 산책", "도서관에서 남긴 오후", true),
+                onBack = {}, onPlaceGalleryClick = {}, onReport = null, onEditMessage = {}, onDelete = {},
+            )
+        },
         "A-02-map" to @Composable {
             MapScreen(
-                MapUiState("푸른캠퍼스 산책", places.map { MapPlaceUiState(it.id, it.order, it.name, it.checkpoint, it.stamped, it.latitude, it.longitude) }),
+                MapUiState(places.map { MapPlaceUiState(it.id, it.order, it.name, it.checkpoint, it.stamped, it.latitude, it.longitude) }),
                 onPlaceClick = {}, onTabSelect = {},
             )
         },
@@ -75,15 +92,26 @@ class ScreenReviewTest {
 
     @Test fun renderScreensForReview() {
         val current = mutableStateOf(screens.first().second)
-        compose.setContent { WattagamTheme { current.value() } }
+        compose.setContent { WattagamTheme { key(current.value) { current.value() } } }
         val arguments = InstrumentationRegistry.getArguments()
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val output = File(arguments.getString("additionalTestOutputDir") ?: context.cacheDir.path, "screen-review").apply { mkdirs() }
+        fun capture(fileName: String) {
+            val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+            File(output, "$fileName.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
         screens.forEach { (name, screen) ->
             compose.runOnIdle { current.value = screen }
             compose.waitForIdle()
-            val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
-            File(output, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            capture(name)
+            val scrollers = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
+            val ranges = scrollers.fetchSemanticsNodes().map { it.config[SemanticsProperties.VerticalScrollAxisRange].maxValue() }
+            val index = ranges.indexOfFirst { it > 0f }
+            if (index >= 0) {
+                scrollers[index].performSemanticsAction(SemanticsActions.ScrollBy) { scroll -> scroll(0f, ranges[index]) }
+                compose.waitForIdle()
+                capture("$name-bottom")
+            }
         }
     }
 }

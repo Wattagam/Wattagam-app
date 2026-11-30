@@ -73,7 +73,7 @@ fun LoginScreen(
                 Box(Modifier.fillMaxWidth().height(310.dp)) {
                     Image(
                         painterResource(R.drawable.login_campus), stringResource(R.string.auth_login_photo),
-                        Modifier.fillMaxWidth().height(239.dp).clip(WattagamShapes.Landscape), contentScale = ContentScale.Crop,
+                        Modifier.fillMaxWidth().height(239.dp).clip(WattagamShapes.Card), contentScale = ContentScale.Crop,
                     )
                     Image(
                         painterResource(R.drawable.bc_puang), stringResource(R.string.bc_puang),

@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -33,7 +35,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.wattagam.app.R
 import com.wattagam.app.ui.theme.WattagamColors
 import com.wattagam.app.ui.theme.WattagamShapes
@@ -67,9 +71,7 @@ fun PlaceStamp(name: String, earned: Boolean, modifier: Modifier = Modifier, siz
     val description = stringResource(if (earned) R.string.stamp_earned_description else R.string.stamp_empty_description, name)
     val landmark = CampusLandmark.forName(name)
     val ink = if (earned) WattagamColors.StampInk else WattagamColors.Border
-    // 이름 크기는 도장 크기와 글자 수를 따른다 (글자 크기 설정이 커져도, 이름이 길어도 안쪽 테두리 안에 들어가게)
-    val nameSize = with(LocalDensity.current) { (size * minOf(0.19f, 0.6f / name.length.coerceAtLeast(1))).toSp() }
-    Box(
+    BoxWithConstraints(
         modifier
             .size(size)
             .rotate(if (earned && landmark == null) -8f else 0f)
@@ -98,13 +100,30 @@ fun PlaceStamp(name: String, earned: Boolean, modifier: Modifier = Modifier, siz
             }
         }
         if (showName) {
-            Text(
-                name,
-                modifier = if (landmark != null) Modifier.offset(y = size * 0.20f) else Modifier,
-                color = if (earned) WattagamColors.StampInk else WattagamColors.Muted,
-                style = MaterialTheme.typography.labelMedium.copy(fontSize = nameSize, lineHeight = nameSize, fontWeight = FontWeight.SemiBold),
-                maxLines = 1,
-            )
+            val side = minOf(maxWidth, maxHeight)
+            // 도안에서 책 그림 아래와 물결 테두리 사이가 가장 좁은 자리다.
+            val illustrated = landmark != null
+            val labelWidth = side * if (illustrated) 0.48f else 0.60f
+            val labelHeight = side * if (illustrated) 0.15f else 0.27f
+            val maxFontSize = with(LocalDensity.current) {
+                (side * if (illustrated) 0.13f else 0.19f).toSp().value.coerceAtLeast(1f).sp
+            }
+            Box(
+                Modifier.offset(y = if (illustrated) side * 0.20f else 0.dp).size(labelWidth, labelHeight),
+                contentAlignment = Alignment.Center,
+            ) {
+                BasicText(
+                    text = name,
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        color = if (earned) WattagamColors.StampInk else WattagamColors.Muted,
+                        fontWeight = FontWeight.SemiBold,
+                        lineHeight = TextUnit.Unspecified,
+                    ),
+                    autoSize = TextAutoSize.StepBased(minFontSize = 1.sp, maxFontSize = maxFontSize, stepSize = 0.25.sp),
+                    softWrap = false,
+                    maxLines = 1,
+                )
+            }
         }
     }
 }

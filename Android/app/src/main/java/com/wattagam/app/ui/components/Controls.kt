@@ -2,6 +2,7 @@ package com.wattagam.app.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -20,12 +21,27 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.wattagam.app.R
 import com.wattagam.app.ui.theme.*
 
+internal val ButtonSidePadding = 16.dp
+
 enum class ButtonKind { Primary, Secondary, Text }
+
+@Composable
+internal fun widestLabelWidth(first: String, second: String, style: TextStyle): Dp {
+    val measurer = rememberTextMeasurer()
+    val width = maxOf(measurer.measure(first, style).size.width, measurer.measure(second, style).size.width)
+    return with(LocalDensity.current) { width.toDp() }
+}
 
 @Composable
 fun WattagamButton(
@@ -59,11 +75,12 @@ fun WattagamButton(
             disabledContainerColor = if (loading) container else WattagamColors.Border,
             disabledContentColor = if (loading) ink else WattagamColors.Muted,
         ),
+        contentPadding = PaddingValues(horizontal = if (kind == ButtonKind.Text) 8.dp else ButtonSidePadding, vertical = 8.dp),
         elevation = null,
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(WattagamSpacing.Small), verticalAlignment = Alignment.CenterVertically) {
             if (loading) CircularProgressIndicator(Modifier.size(18.dp), color = ink, strokeWidth = 2.dp)
-            Text(label, style = MaterialTheme.typography.labelLarge)
+            Text(label, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelLarge.copy(lineBreak = LineBreak.Heading))
         }
     }
 }

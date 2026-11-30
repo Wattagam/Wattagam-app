@@ -49,7 +49,7 @@ fun CaptureModeScreen(stampCount: Int, stampTotal: Int, onBack: () -> Unit, onHe
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = contentHeight).padding(24.dp), verticalArrangement = Arrangement.SpaceBetween, horizontalAlignment = Alignment.CenterHorizontally) {
                 RecordingBadge(stringResource(R.string.bc_capture_verified, stampCount, stampTotal), dark = true, solidDark = true, icon = R.drawable.bc_check_light)
                 Box(Modifier.padding(vertical = 24.dp).rotate(-7f)) { character() }
-                Column(Modifier.fillMaxWidth().clip(WattagamShapes.Landscape).background(WattagamColors.Soft).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.fillMaxWidth().clip(WattagamShapes.Card).background(WattagamColors.Soft).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(R.string.bc_choose_mode), color = WattagamColors.Ink, style = MaterialTheme.typography.titleLarge)
                     Text(stringResource(R.string.bc_choose_mode_body), style = MaterialTheme.typography.bodyMedium, color = WattagamColors.Muted)
                     WattagamButton(stringResource(R.string.bc_choose_ar), { onSelectMode(CaptureMode.Ar) }, Modifier.fillMaxWidth())
@@ -119,9 +119,21 @@ fun PhotoPreviewScreen(placeName: String, photo: Painter, onBack: () -> Unit, on
             photo, stringResource(R.string.bc_selected_photo),
             Modifier.fillMaxWidth().wrapContentWidth().heightIn(max = LocalConfiguration.current.screenHeightDp.dp * 0.55f).aspectRatio(aspect),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            WattagamButton(stringResource(R.string.bc_retake), onRetake, Modifier.weight(1f), kind = ButtonKind.Secondary)
-            WattagamButton(stringResource(R.string.bc_gallery_change), onGallery, Modifier.weight(1f), kind = ButtonKind.Secondary)
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val retake = stringResource(R.string.bc_retake)
+            val gallery = stringResource(R.string.bc_gallery_change)
+            val gap = 12.dp
+            val labelWidth = widestLabelWidth(retake, gallery, MaterialTheme.typography.labelLarge)
+            val fitsInRow = labelWidth + ButtonSidePadding * 2 <= (maxWidth - gap) / 2
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                maxItemsInEachRow = if (fitsInRow) 2 else 1,
+                horizontalArrangement = Arrangement.spacedBy(gap),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                WattagamButton(retake, onRetake, Modifier.weight(1f), kind = ButtonKind.Secondary)
+                WattagamButton(gallery, onGallery, Modifier.weight(1f), kind = ButtonKind.Secondary)
+            }
         }
         RecordingCaption(stringResource(R.string.bc_decoration_optional))
     }

@@ -104,7 +104,7 @@ fun PlaceDetailScreen(
             if (photo != null) {
                 // 장소 사진 위 오른쪽 아래에 이 장소에서 받을 수 있는 도장을 겹쳐 보여준다
                 Column(Modifier.padding(horizontal = WattagamSpacing.Screen), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.fillMaxWidth().height(210.dp).clip(WattagamShapes.Landscape)) {
+                    Box(Modifier.fillMaxWidth().height(210.dp).clip(WattagamShapes.Card)) {
                         Image(
                             painterResource(photo), stringResource(R.string.place_photo, uiState.name),
                             Modifier.fillMaxSize(), contentScale = ContentScale.Crop,

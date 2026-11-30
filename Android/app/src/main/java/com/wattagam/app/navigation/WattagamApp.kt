@@ -239,7 +239,6 @@ fun WattagamApp() {
                     RemoteContent(places) { list ->
                         MapScreen(
                             uiState = MapUiState(
-                                repository.courseName,
                                 list.map { MapPlaceUiState(it.id, it.order, it.name, it.checkpoint, it.stamped, it.latitude, it.longitude) },
                             ),
                             onPlaceClick = { backStack.add(PlaceDetail(it)) },

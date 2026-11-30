@@ -1,6 +1,7 @@
 package com.wattagam.app.feature.mypage
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
@@ -109,14 +111,18 @@ private fun PlaceFilterChip(label: String, selected: Boolean, onClick: () -> Uni
         onClick = onClick,
         shape = WattagamShapes.Pill,
         color = if (selected) WattagamColors.Ink else WattagamColors.Surface,
-        modifier = Modifier.heightIn(min = WattagamSizes.TouchTarget).semantics { this.selected = selected },
+        modifier = Modifier.semantics { this.selected = selected },
     ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.labelSmall,
-            color = if (selected) WattagamColors.Surface else WattagamColors.Muted,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-        )
+        Box(
+            modifier = Modifier.heightIn(min = WattagamSizes.TouchTarget).padding(horizontal = 16.dp, vertical = 8.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                label,
+                style = MaterialTheme.typography.labelSmall,
+                color = if (selected) WattagamColors.Surface else WattagamColors.Muted,
+            )
+        }
     }
 }
 
