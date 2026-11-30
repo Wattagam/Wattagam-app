@@ -1,7 +1,9 @@
 package com.wattagam.app.feature.gallery
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -17,8 +19,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.wattagam.app.R
 import com.wattagam.app.ui.components.AppTopBar
 import com.wattagam.app.ui.components.ButtonKind
@@ -27,8 +31,8 @@ import com.wattagam.app.ui.components.GuestbookGrid
 import com.wattagam.app.ui.components.LocationStatus
 import com.wattagam.app.ui.components.LocationUiState
 import com.wattagam.app.ui.components.StatusCard
+import com.wattagam.app.ui.components.WalkHeading
 import com.wattagam.app.ui.components.WattagamButton
-import com.wattagam.app.ui.theme.WattagamColors
 import com.wattagam.app.ui.theme.WattagamSpacing
 import com.wattagam.app.ui.theme.WattagamTheme
 
@@ -68,13 +72,26 @@ fun GalleryScreen(
             Modifier.fillMaxSize().padding(insets).verticalScroll(rememberScrollState()).padding(WattagamSpacing.Screen),
             verticalArrangement = Arrangement.spacedBy(WattagamSpacing.Medium),
         ) {
-            Text(uiState.placeName, style = MaterialTheme.typography.headlineLarge)
-            Text(stringResource(R.string.gallery_description), style = MaterialTheme.typography.bodyMedium, color = WattagamColors.Muted)
-            WattagamButton(stringResource(R.string.gallery_place_info), onPlaceInfoClick, Modifier.fillMaxWidth(), kind = ButtonKind.Secondary)
-            WattagamButton(
-                stringResource(R.string.place_write), onWriteClick, Modifier.fillMaxWidth(),
-                loading = locationStatus == LocationUiState.Checking,
-            )
+            WalkHeading(uiState.placeName, stringResource(R.string.gallery_description))
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val placeInfo: @Composable (Modifier) -> Unit = { buttonModifier ->
+                    WattagamButton(stringResource(R.string.gallery_place_info), onPlaceInfoClick, buttonModifier, kind = ButtonKind.Secondary)
+                }
+                val write: @Composable (Modifier) -> Unit = { buttonModifier ->
+                    WattagamButton(stringResource(R.string.place_write), onWriteClick, buttonModifier, loading = locationStatus == LocationUiState.Checking)
+                }
+                if (maxWidth >= 315.dp && LocalDensity.current.fontScale <= 1.2f) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        placeInfo(Modifier.weight(0.8f))
+                        write(Modifier.weight(1.2f))
+                    }
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        placeInfo(Modifier.fillMaxWidth())
+                        write(Modifier.fillMaxWidth())
+                    }
+                }
+            }
             if (locationStatus != null) LocationStatus(locationStatus, Modifier.fillMaxWidth())
             Text(stringResource(R.string.gallery_public_records), style = MaterialTheme.typography.titleLarge)
             if (visible.isEmpty()) {

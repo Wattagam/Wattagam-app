@@ -11,9 +11,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
@@ -47,8 +48,8 @@ fun CaptureModeScreen(stampCount: Int, stampTotal: Int, onBack: () -> Unit, onHe
             val contentHeight = maxHeight
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = contentHeight).padding(24.dp), verticalArrangement = Arrangement.SpaceBetween, horizontalAlignment = Alignment.CenterHorizontally) {
                 RecordingBadge(stringResource(R.string.bc_capture_verified, stampCount, stampTotal), dark = true, solidDark = true, icon = R.drawable.bc_check_light)
-                Box(Modifier.padding(vertical = 24.dp)) { character() }
-                Column(Modifier.fillMaxWidth().clip(WattagamShapes.Card).background(Color.White).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.padding(vertical = 24.dp).rotate(-7f)) { character() }
+                Column(Modifier.fillMaxWidth().clip(WattagamShapes.Landscape).background(WattagamColors.Soft).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(R.string.bc_choose_mode), color = WattagamColors.Ink, style = MaterialTheme.typography.titleLarge)
                     Text(stringResource(R.string.bc_choose_mode_body), style = MaterialTheme.typography.bodyMedium, color = WattagamColors.Muted)
                     WattagamButton(stringResource(R.string.bc_choose_ar), { onSelectMode(CaptureMode.Ar) }, Modifier.fillMaxWidth())
@@ -98,7 +99,6 @@ fun PhotoCaptureScreen(placeName: String, onBack: () -> Unit, onCapture: () -> U
                             colorFilter = if (flashEnabled) ColorFilter.tint(RecordingNavy) else null)
                     }
                 }
-                RecordingCaption(stringResource(R.string.bc_capture_next), color = Color.White)
             }
         }
     }
@@ -107,7 +107,6 @@ fun PhotoCaptureScreen(placeName: String, onBack: () -> Unit, onCapture: () -> U
 @Composable
 fun PhotoPreviewScreen(placeName: String, photo: Painter, onBack: () -> Unit, onRetake: () -> Unit, onGallery: () -> Unit, onEdit: () -> Unit, onNext: () -> Unit, modifier: Modifier = Modifier) {
     RecordingScaffold(stringResource(R.string.bc_preview_title), onBack, modifier, bottom = {
-        RecordingCaption(stringResource(R.string.bc_preview_next))
         WattagamButton(stringResource(R.string.bc_decorate), onEdit, Modifier.fillMaxWidth())
         WattagamButton(stringResource(R.string.bc_skip_decorate), onNext, Modifier.fillMaxWidth(), kind = ButtonKind.Secondary)
     }) {

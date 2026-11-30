@@ -10,7 +10,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wattagam.app.R
 import com.wattagam.app.ui.components.RecordingNavy
@@ -20,8 +19,8 @@ import com.wattagam.app.ui.theme.WattagamShapes
 /** 꾸미기·업로드의 어두운 화면. 촬영 화면과 같은 남색 계열로 맞춰 화면이 바뀔 때 색이 튀지 않게 한다 */
 internal object StudioColors {
     val Background = RecordingNavy
-    val Surface = Color(0xFF1D2F4B)
-    val Muted = Color(0xFFAFBDD0)
+    val Surface = Color(0xFF254354)
+    val Muted = Color(0xFFBED0D8)
     val Error = Color(0xFFFFB4AB)
 }
 

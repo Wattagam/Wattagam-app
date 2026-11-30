@@ -1,17 +1,18 @@
 package com.wattagam.app.feature.map
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -25,11 +26,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -37,9 +38,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.wattagam.app.R
 import com.wattagam.app.feature.map.components.PlaceListItem
-import com.wattagam.app.ui.components.AppTopBar
 import com.wattagam.app.ui.components.BottomNavigation
+import com.wattagam.app.ui.components.CampusLandmark
 import com.wattagam.app.ui.components.MainTab
+import com.wattagam.app.ui.components.WalkHeading
 import com.wattagam.app.ui.theme.WattagamColors
 import com.wattagam.app.ui.theme.WattagamShapes
 import com.wattagam.app.ui.theme.WattagamSizes
@@ -65,7 +67,7 @@ data class MapUiState(val courseName: String, val places: List<MapPlaceUiState>)
 
 /**
  * 02 · 지도에서 장소 선택.
- * [useKakaoMap] 이면 카카오맵을 쓰고, 아니면(앱 키 없음·지원하지 않는 기기·지도 오류) 피그마 안내 지도 그림을 Canvas 로 그린다.
+ * [useKakaoMap] 이면 카카오맵을 쓰고, 아니면(앱 키 없음·지원하지 않는 기기·지도 오류) 산책길 약도를 표시한다.
  */
 @Composable
 fun MapScreen(
@@ -79,30 +81,29 @@ fun MapScreen(
     var mapFailed by remember { mutableStateOf(false) }
     Scaffold(
         modifier,
-        containerColor = WattagamColors.Soft,
+        containerColor = WattagamColors.Sky,
         contentColor = WattagamColors.Ink,
-        topBar = { AppTopBar(uiState.courseName, backLabel = null, onBack = {}, modifier = Modifier.statusBarsPadding(), showLogo = true) },
         bottomBar = { BottomNavigation(MainTab.Map, onTabSelect) },
     ) { insets ->
         Column(
             Modifier.fillMaxSize().padding(insets).verticalScroll(rememberScrollState()).padding(horizontal = WattagamSpacing.Screen, vertical = WattagamSpacing.Small),
             verticalArrangement = Arrangement.spacedBy(WattagamSpacing.Medium),
         ) {
-            Text(
+            WalkHeading(
+                uiState.courseName,
                 stringResource(R.string.map_summary, uiState.places.size, uiState.stampedCount, uiState.places.size),
-                style = MaterialTheme.typography.labelMedium, color = WattagamColors.Muted,
             )
             if (useKakaoMap && !mapFailed) {
                 KakaoCampusMap(
                     uiState.places, onPlaceClick, onError = { mapFailed = true },
-                    Modifier.fillMaxWidth().aspectRatio(MAP_W / MAP_H),
+                    Modifier.fillMaxWidth().aspectRatio(1.10f).clip(WattagamShapes.Landscape),
                     myLocation = myLocation,
                 )
             } else {
                 CampusMap(uiState.places, onPlaceClick)
             }
-            Surface(color = WattagamColors.Surface, shape = WattagamShapes.Card) {
-                Column(Modifier.padding(horizontal = WattagamSpacing.Medium, vertical = WattagamSpacing.Small)) {
+            Surface(color = Color.Transparent, shape = WattagamShapes.Card) {
+                Column(Modifier.padding(horizontal = 2.dp, vertical = WattagamSpacing.Small)) {
                     uiState.places.forEach { place ->
                         PlaceListItem(place.order, place.name, place.hint, place.stamped, onClick = { onPlaceClick(place.id) })
                     }
@@ -122,44 +123,40 @@ private val pinPositions = mapOf(1 to Offset(36f, 174f), 2 to Offset(156f, 106f)
 private fun CampusMap(places: List<MapPlaceUiState>, onPlaceClick: (String) -> Unit) {
     Surface(
         color = Color(0xFFF0F4F0),
-        shape = WattagamShapes.Card,
-        modifier = Modifier.fillMaxWidth().aspectRatio(MAP_W / MAP_H),
+        shape = WattagamShapes.Landscape,
+        modifier = Modifier.fillMaxWidth().aspectRatio(1.10f),
     ) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val scale = maxWidth / MAP_W
-            Canvas(Modifier.fillMaxSize()) {
-                val s = size.width / MAP_W
-                fun o(x: Float, y: Float) = Offset(x * s, y * s)
-                val road = 34f * s
-                drawLine(Color.White, o(70f, -10f), o(120f, 380f), road, cap = StrokeCap.Square)
-                drawLine(Color.White, o(-10f, 140f), o(380f, 70f), road, cap = StrokeCap.Square)
-                drawLine(Color.White, o(150f, 170f), o(380f, 330f), road, cap = StrokeCap.Square)
-                drawRoundRect(Color(0xFFD8E0DF), o(133f, 29f), Size(89f * s, 45f * s), CornerRadius(8f * s))
-                drawRoundRect(Color(0xFFCCD9E9), o(159f, 143f), Size(85f * s, 55f * s), CornerRadius(8f * s))
-                drawOval(Color(0xFFBFDCEB), o(266f, 74f), Size(116f * s, 134f * s))
-            }
+            val verticalScale = maxHeight / MAP_H
+            Image(painterResource(R.drawable.walk_terrain), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+            Image(painterResource(R.drawable.bc_puang), null, Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 8.dp).size(54.dp))
             places.forEach { place ->
                 val pos = pinPositions[place.order] ?: return@forEach
                 val label = stringResource(R.string.map_pin_description, place.name)
                 Surface(
                     onClick = { onPlaceClick(place.id) },
-                    color = WattagamColors.Primary,
-                    shape = WattagamShapes.Cookie,
-                    border = BorderStroke(3.dp, WattagamColors.Surface),
+                    color = Color(0xFFFFFCED),
+                    shape = WattagamShapes.Pill,
+                    border = BorderStroke(1.dp, WattagamColors.Border),
                     modifier = Modifier
-                        .offset(scale * pos.x, scale * pos.y)
+                        .offset(scale * pos.x, verticalScale * pos.y)
                         .size(WattagamSizes.TouchTarget)
                         .semantics { contentDescription = label },
                 ) {
-                    Column(verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(place.order.toString(), style = MaterialTheme.typography.labelMedium, color = WattagamColors.Surface)
+                    Box(contentAlignment = Alignment.Center) {
+                        val landmark = CampusLandmark.forName(place.name)
+                        if (landmark != null) Image(painterResource(landmark.illustration), null, Modifier.size(39.dp))
+                        else Text(place.order.toString(), style = MaterialTheme.typography.labelMedium)
                     }
                 }
                 Text(
-                    place.name,
+                    stringResource(R.string.map_landmark, place.order, place.name),
                     style = MaterialTheme.typography.labelSmall,
                     color = WattagamColors.Ink,
-                    modifier = Modifier.offset(scale * pos.x, scale * (pos.y + 52f)),
+                    modifier = Modifier.offset(
+                        (scale * pos.x).coerceAtMost(maxWidth - 96.dp), verticalScale * pos.y + WattagamSizes.TouchTarget,
+                    ).widthIn(max = 96.dp),
                 )
             }
         }

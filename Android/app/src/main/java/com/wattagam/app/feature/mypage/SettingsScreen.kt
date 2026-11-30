@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -25,6 +24,7 @@ import com.wattagam.app.R
 import com.wattagam.app.ui.components.AppTopBar
 import com.wattagam.app.ui.components.ButtonKind
 import com.wattagam.app.ui.components.StatusCard
+import com.wattagam.app.ui.components.WalkHeading
 import com.wattagam.app.ui.components.WattagamButton
 import com.wattagam.app.ui.theme.WattagamColors
 import com.wattagam.app.ui.theme.WattagamSpacing
@@ -57,10 +57,7 @@ fun SettingsScreen(
             Modifier.fillMaxSize().padding(insets).verticalScroll(rememberScrollState()).padding(WattagamSpacing.Screen),
             verticalArrangement = Arrangement.spacedBy(WattagamSpacing.Content),
         ) {
-            Column {
-                Text(nickname, style = MaterialTheme.typography.titleLarge)
-                Text(stringResource(R.string.mypage_settings_account), style = MaterialTheme.typography.bodySmall, color = WattagamColors.Muted)
-            }
+            WalkHeading(nickname, stringResource(R.string.mypage_settings_account))
             WattagamButton(stringResource(R.string.mypage_settings_edit_nickname), onEditNickname, Modifier.fillMaxWidth(), kind = ButtonKind.Secondary)
             StatusCard(
                 stringResource(R.string.mypage_settings_privacy_title),

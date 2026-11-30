@@ -3,8 +3,8 @@ package com.wattagam.app.feature.guestbook
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -15,9 +15,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.wattagam.app.R
 import com.wattagam.app.feature.write.EDITOR_ASPECT
@@ -66,7 +66,7 @@ fun PhotoEditorScreen(state: PhotoEditorUiState, onBack: () -> Unit, onClear: ()
         Row(Modifier.fillMaxWidth().padding(horizontal = 32.dp).padding(bottom = 12.dp).selectableGroup(), horizontalArrangement = Arrangement.SpaceBetween) {
             DrawingColor.entries.forEach { color ->
                 val (fill, label) = when (color) {
-                    DrawingColor.Blue -> WattagamColors.Primary to R.string.bc_blue
+                    DrawingColor.Blue -> WattagamColors.DrawingBlue to R.string.bc_blue
                     DrawingColor.Black -> Color(0xFF20252D) to R.string.bc_black
                     DrawingColor.Red -> Color(0xFFEF7771) to R.string.bc_red
                     DrawingColor.Yellow -> Color(0xFFFFD76B) to R.string.bc_yellow

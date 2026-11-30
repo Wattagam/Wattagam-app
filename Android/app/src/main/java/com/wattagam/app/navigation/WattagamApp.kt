@@ -302,7 +302,6 @@ fun WattagamApp() {
                     WithPlaceAndStamps(repository, key.placeId, back) { place, stamps ->
                         WriteModeRoute(
                             placeId = place.id,
-                            placeOrder = place.order,
                             stampCount = stamps.earned,
                             stampTotal = stamps.total,
                             drafts = drafts,

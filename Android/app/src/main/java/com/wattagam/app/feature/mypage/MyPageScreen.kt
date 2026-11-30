@@ -36,6 +36,7 @@ import com.wattagam.app.ui.components.MainTab
 import com.wattagam.app.ui.components.StampBoard
 import com.wattagam.app.ui.components.StampUiState
 import com.wattagam.app.ui.components.StatusCard
+import com.wattagam.app.ui.components.WalkHeading
 import com.wattagam.app.ui.components.WattagamButton
 import com.wattagam.app.ui.theme.WattagamColors
 import com.wattagam.app.ui.theme.WattagamShapes
@@ -66,7 +67,7 @@ fun MyPageScreen(
 
     Scaffold(
         modifier,
-        containerColor = WattagamColors.Soft,
+        containerColor = WattagamColors.Sky,
         contentColor = WattagamColors.Ink,
         topBar = {
             AppTopBar(
@@ -81,11 +82,7 @@ fun MyPageScreen(
             Modifier.fillMaxSize().padding(insets).verticalScroll(rememberScrollState()).padding(WattagamSpacing.Screen),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            Text(stringResource(R.string.mypage_heading, uiState.nickname), style = MaterialTheme.typography.headlineLarge)
-            Text(
-                stringResource(R.string.mypage_count, uiState.guestbooks.size),
-                style = MaterialTheme.typography.bodyMedium, color = WattagamColors.Muted,
-            )
+            WalkHeading(stringResource(R.string.mypage_heading, uiState.nickname), stringResource(R.string.mypage_count, uiState.guestbooks.size))
             StampBoard(uiState.stamps, Modifier.fillMaxWidth())
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PlaceFilterChip(stringResource(R.string.mypage_filter_all), filter == null) { filter = null }

@@ -59,7 +59,7 @@ fun LoginScreen(
     serverConnected: Boolean = false,
 ) {
     val loading = status == LoginStatus.Loading
-    Scaffold(modifier, containerColor = WattagamColors.Soft, contentColor = WattagamColors.Ink) { insets ->
+    Scaffold(modifier, containerColor = WattagamColors.Sky, contentColor = WattagamColors.Ink) { insets ->
         Column(Modifier.fillMaxSize().padding(insets)) {
             Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(WattagamSpacing.Screen),
@@ -70,14 +70,14 @@ fun LoginScreen(
                     Text(stringResource(R.string.auth_login_body), style = MaterialTheme.typography.bodyMedium, color = WattagamColors.Muted)
                 }
                 // 장식 그라데이션 대신 캠퍼스 사진과 푸앙이 (피그마 01 의 구성)
-                Box(Modifier.fillMaxWidth().height(300.dp)) {
+                Box(Modifier.fillMaxWidth().height(310.dp)) {
                     Image(
                         painterResource(R.drawable.login_campus), stringResource(R.string.auth_login_photo),
-                        Modifier.fillMaxSize().clip(WattagamShapes.Card), contentScale = ContentScale.Crop,
+                        Modifier.fillMaxWidth().height(239.dp).clip(WattagamShapes.Landscape), contentScale = ContentScale.Crop,
                     )
                     Image(
                         painterResource(R.drawable.bc_puang), stringResource(R.string.bc_puang),
-                        Modifier.align(Alignment.BottomEnd).padding(end = 8.dp).size(112.dp),
+                        Modifier.align(Alignment.BottomStart).padding(start = 10.dp).size(101.dp),
                     )
                 }
             }
