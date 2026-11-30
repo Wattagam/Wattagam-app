@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -37,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.wattagam.app.R
+import com.wattagam.app.feature.map.components.PlaceListIconSize
 import com.wattagam.app.feature.map.components.PlaceListItem
 import com.wattagam.app.ui.components.BottomNavigation
 import com.wattagam.app.ui.components.CampusLandmark
@@ -104,7 +106,13 @@ fun MapScreen(
             }
             Surface(color = Color.Transparent, shape = WattagamShapes.Card) {
                 Column(Modifier.padding(horizontal = 2.dp, vertical = WattagamSpacing.Small)) {
-                    uiState.places.forEach { place ->
+                    uiState.places.forEachIndexed { index, place ->
+                        if (index > 0) {
+                            HorizontalDivider(
+                                modifier = Modifier.padding(start = PlaceListIconSize + WattagamSpacing.Medium),
+                                color = WattagamColors.Border,
+                            )
+                        }
                         PlaceListItem(place.order, place.name, place.hint, place.stamped, onClick = { onPlaceClick(place.id) })
                     }
                 }

@@ -28,6 +28,8 @@ import com.wattagam.app.ui.theme.WattagamSizes
 import com.wattagam.app.ui.theme.WattagamSpacing
 import com.wattagam.app.ui.theme.WattagamTheme
 
+internal val PlaceListIconSize = 42.dp
+
 /**
  * 장소 · PlaceListItem.
  * 누르면 장소 설명만 연다 — 방문 인정과 분리 (도장은 서버 저장 결과로만 결정).
@@ -52,7 +54,7 @@ fun PlaceListItem(
         horizontalArrangement = Arrangement.spacedBy(WattagamSpacing.Medium),
     ) {
         val landmark = CampusLandmark.forName(name)
-        if (landmark != null) Image(painterResource(landmark.illustration), null, Modifier.size(42.dp))
+        if (landmark != null) Image(painterResource(landmark.illustration), null, Modifier.size(PlaceListIconSize))
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.map_landmark, order, name), style = MaterialTheme.typography.labelLarge)
             // 서버 장소 목록에는 확인 지점 이름이 없어 비어 있을 수 있다
