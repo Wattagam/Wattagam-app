@@ -119,9 +119,21 @@ fun PhotoPreviewScreen(placeName: String, photo: Painter, onBack: () -> Unit, on
             photo, stringResource(R.string.bc_selected_photo),
             Modifier.fillMaxWidth().wrapContentWidth().heightIn(max = LocalConfiguration.current.screenHeightDp.dp * 0.55f).aspectRatio(aspect),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            WattagamButton(stringResource(R.string.bc_retake), onRetake, Modifier.weight(1f), kind = ButtonKind.Secondary)
-            WattagamButton(stringResource(R.string.bc_gallery_change), onGallery, Modifier.weight(1f), kind = ButtonKind.Secondary)
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val retake = stringResource(R.string.bc_retake)
+            val gallery = stringResource(R.string.bc_gallery_change)
+            val gap = 12.dp
+            val labelWidth = widestLabelWidth(retake, gallery, MaterialTheme.typography.labelLarge)
+            val fitsInRow = labelWidth + ButtonSidePadding * 2 <= (maxWidth - gap) / 2
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                maxItemsInEachRow = if (fitsInRow) 2 else 1,
+                horizontalArrangement = Arrangement.spacedBy(gap),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                WattagamButton(retake, onRetake, Modifier.weight(1f), kind = ButtonKind.Secondary)
+                WattagamButton(gallery, onGallery, Modifier.weight(1f), kind = ButtonKind.Secondary)
+            }
         }
         RecordingCaption(stringResource(R.string.bc_decoration_optional))
     }

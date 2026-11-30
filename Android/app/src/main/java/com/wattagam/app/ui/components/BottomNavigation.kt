@@ -5,6 +5,8 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -50,29 +53,40 @@ fun BottomNavigation(selected: MainTab, onSelect: (MainTab) -> Unit, modifier: M
         color = WattagamColors.Surface,
         border = BorderStroke(1.dp, WattagamColors.Border),
     ) {
-        Row(Modifier.padding(horizontal = 5.dp, vertical = 4.dp)) {
-            TabItem(stringResource(R.string.nav_map), R.drawable.walk_map, selected == MainTab.Map, Modifier.weight(1f)) { onSelect(MainTab.Map) }
-            TabItem(stringResource(R.string.nav_mypage), R.drawable.walk_album, selected == MainTab.MyPage, Modifier.weight(1f)) { onSelect(MainTab.MyPage) }
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 4.dp)) {
+            val map = stringResource(R.string.nav_map)
+            val myPage = stringResource(R.string.nav_mypage)
+            val labelWidth = widestLabelWidth(map, myPage, MaterialTheme.typography.labelMedium)
+            val stacked = labelWidth + TabIcon + TabGap + TabPadding * 2 > maxWidth / 2
+            Row {
+                TabItem(map, R.drawable.walk_map, selected == MainTab.Map, stacked, Modifier.weight(1f)) { onSelect(MainTab.Map) }
+                TabItem(myPage, R.drawable.walk_album, selected == MainTab.MyPage, stacked, Modifier.weight(1f)) { onSelect(MainTab.MyPage) }
+            }
         }
     }
 }
 
+private val TabIcon = 28.dp
+private val TabGap = 6.dp
+private val TabPadding = 6.dp
+
 @Composable
-private fun TabItem(label: String, @DrawableRes icon: Int, active: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun TabItem(label: String, @DrawableRes icon: Int, active: Boolean, stacked: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val indicator by animateColorAsState(if (active) WattagamColors.PrimarySoft else Color.Transparent, label = "tabIndicator")
     val ink = if (active) WattagamColors.Primary else WattagamColors.Muted
-    Row(
-        modifier
-            .heightIn(min = WattagamSizes.TouchTarget + 4.dp)
-            .clip(WattagamShapes.Pill)
-            .background(indicator)
-            .selectable(selected = active, onClick = onClick, role = Role.Tab)
-            .padding(horizontal = 6.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(28.dp))
-        Text(label, style = MaterialTheme.typography.labelMedium, color = ink)
+    val target = modifier.heightIn(min = WattagamSizes.TouchTarget + 4.dp)
+        .clip(WattagamShapes.Pill)
+        .background(indicator)
+        .selectable(selected = active, onClick = onClick, role = Role.Tab)
+        .padding(horizontal = TabPadding, vertical = 4.dp)
+    val content: @Composable () -> Unit = {
+        Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(TabIcon))
+        Text(label, style = MaterialTheme.typography.labelMedium, color = ink, textAlign = TextAlign.Center)
+    }
+    if (stacked) {
+        Column(target, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) { content() }
+    } else {
+        Row(target, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TabGap, Alignment.CenterHorizontally)) { content() }
     }
 }
 

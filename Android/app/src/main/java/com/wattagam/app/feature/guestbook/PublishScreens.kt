@@ -67,15 +67,13 @@ fun PublishScreen(state: PublishUiState, onBack: () -> Unit, onMessageChange: (S
         photo(Modifier.fillMaxWidth().wrapContentWidth().heightIn(max = LocalConfiguration.current.screenHeightDp.dp * PHOTO_MAX_SCREEN_FRACTION).aspectRatio(photoAspect))
         val label = stringResource(R.string.bc_message_label)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(label, Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
-                RecordingCaption(stringResource(R.string.bc_message_count, messageLength, state.messageLimit))
-            }
+            Text(label, style = MaterialTheme.typography.labelMedium)
             BasicTextField(value = state.message, onValueChange = onMessageChange,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(WattagamShapes.Field)
                     .background(WattagamColors.Soft).border(1.dp, if (messageLength > state.messageLimit) WattagamColors.Danger else WattagamColors.Border, WattagamShapes.Field)
                     .padding(16.dp).semantics { contentDescription = label },
                 textStyle = MaterialTheme.typography.bodyMedium.copy(color = WattagamColors.Ink), cursorBrush = SolidColor(WattagamColors.Primary))
+            RecordingCaption(stringResource(R.string.bc_message_count, messageLength, state.messageLimit), Modifier.align(Alignment.End))
         }
         RecordingNotice(stringResource(R.string.bc_stamp_missing, state.stampCount, state.placeName, state.stampTotal), stringResource(R.string.bc_stamp_on_success), R.drawable.bc_stamp)
     }

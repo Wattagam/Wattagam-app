@@ -76,14 +76,14 @@
     <string name="auth_login_terms">시작하면 서비스 이용약관 및 개인정보 처리방침을 확인하고 동의한 것으로 간주해요.</string>
     <string name="auth_nickname_title">닉네임 정하기</string>
     <string name="auth_nickname_edit_title">닉네임 수정</string>
-    <string name="auth_nickname_heading">어떤 이름으로 남길까요?</string>
+    <string name="auth_nickname_heading">어떤 이름으로\n남길까요?</string>
     <string name="auth_nickname_body">기록에 표시되는 이름이에요. 설정에서 바꿀 수 있어요.</string>
     <string name="auth_nickname_counter">%1$d/%2$d자 · 한글, 영문, 숫자 2~10자</string>
     <string name="auth_nickname_next_notice">닉네임 설정 후 위치 권한을 확인해요.</string>
     <string name="auth_nickname_next">다음 · 위치 권한 설정</string>
     <string name="auth_nickname_save">저장</string>
     <string name="auth_permission_title">산책을 시작하기 전에</string>
-    <string name="auth_permission_heading">현장에서 남기는 기록</string>
+    <string name="auth_permission_heading">현장에서\n남기는 기록</string>
     <string name="auth_permission_body">방명록을 쓸 때 위치를 확인해요.</string>
     <string name="auth_permission_card_title">정확한 위치 · 작성 시 필요</string>
     <string name="auth_permission_card_body">작성 시작과 등록 때 GPS를 확인해요. 위치는 앱을 사용하는 동안만 이용해요.</string>
@@ -104,7 +104,7 @@
     <string name="place_prompt_title">여기에 어떤 추억을 남길까요?</string>
     <string name="place_directions">찾아가는 길</string>
     <string name="place_checkpoint">방문 확인 지점 · %1$s</string>
-    <string name="place_open_gallery">장소 갤러리 열기 · 공개 기록 %1$d개</string>
+    <string name="place_open_gallery">공개 기록 %1$d개 보기</string>
     <string name="place_visit_ok">확인</string>
     <string name="place_write">위치 확인하고 쓰기</string>
 

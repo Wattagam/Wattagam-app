@@ -9,7 +9,7 @@
     <string name="bc_visit_done">방문 확인 완료</string>
     <string name="bc_visit_closer">장소에 조금 더 가까이</string>
     <string name="bc_visit_welcome">%1$s님, 이곳의 순간을 남겨보세요.</string>
-    <string name="bc_visit_outside_body">%1$s에 도착한 뒤\n현재 위치를 다시 확인해 주세요.</string>
+    <string name="bc_visit_outside_body">%1$s에서 위치를 다시 확인해 주세요.</string>
     <string name="bc_puang">푸앙이</string>
     <string name="bc_course">캠퍼스 산책 · %1$d번째 장소</string>
     <string name="bc_stamp_missing">내 도장 %1$d/%3$d · %2$s 미수집</string>
@@ -30,7 +30,7 @@
     <string name="bc_capture_verified">GPS 방문 확인 완료 · 도장 %1$d/%2$d</string>
     <string name="bc_choose_mode">어떻게 찍을까요?</string>
     <string name="bc_choose_mode_body">AR 지원 기기에서는 푸앙이와 함께 찍을 수 있어요.</string>
-    <string name="bc_choose_ar">푸앙이와 함께 찍기(AR)</string>
+    <string name="bc_choose_ar">푸앙이와 AR 촬영</string>
     <string name="bc_choose_photo">일반 사진으로 찍기</string>
     <string name="bc_ar_placed">푸앙이 배치 완료 · %1$s</string>
     <string name="bc_ar_not_placed">푸앙이 배치 전 · %1$s</string>

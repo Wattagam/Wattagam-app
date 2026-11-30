@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
@@ -35,6 +35,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.wattagam.app.R
@@ -137,6 +138,7 @@ private fun CampusMap(places: List<MapPlaceUiState>, onPlaceClick: (String) -> U
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val scale = maxWidth / MAP_W
             val verticalScale = maxHeight / MAP_H
+            val labelWidth = minOf(maxWidth, 112.dp)
             Image(painterResource(R.drawable.walk_terrain), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
             Image(painterResource(R.drawable.bc_puang), null, Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 8.dp).size(54.dp))
             places.forEach { place ->
@@ -162,9 +164,11 @@ private fun CampusMap(places: List<MapPlaceUiState>, onPlaceClick: (String) -> U
                     stringResource(R.string.map_landmark, place.order, place.name),
                     style = MaterialTheme.typography.labelSmall,
                     color = WattagamColors.Ink,
+                    textAlign = TextAlign.Center,
                     modifier = Modifier.offset(
-                        (scale * pos.x).coerceAtMost(maxWidth - 96.dp), verticalScale * pos.y + WattagamSizes.TouchTarget,
-                    ).widthIn(max = 96.dp),
+                        (scale * pos.x + (WattagamSizes.TouchTarget - labelWidth) / 2).coerceIn(0.dp, maxWidth - labelWidth),
+                        verticalScale * pos.y + WattagamSizes.TouchTarget,
+                    ).width(labelWidth),
                 )
             }
         }
