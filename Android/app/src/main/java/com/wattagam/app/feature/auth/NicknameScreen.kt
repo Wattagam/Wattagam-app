@@ -2,13 +2,13 @@ package com.wattagam.app.feature.auth
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.wattagam.app.R
 import com.wattagam.app.ui.components.AppTopBar
+import com.wattagam.app.ui.components.WalkHeading
 import com.wattagam.app.ui.components.WattagamButton
 import com.wattagam.app.ui.components.WattagamTextField
 import com.wattagam.app.ui.theme.WattagamColors
@@ -98,8 +99,7 @@ fun NicknameScreen(
             verticalArrangement = Arrangement.spacedBy(WattagamSpacing.Screen),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(WattagamSpacing.Small)) {
-                Text(stringResource(R.string.auth_nickname_heading), style = MaterialTheme.typography.headlineLarge)
-                Text(stringResource(R.string.auth_nickname_body), style = MaterialTheme.typography.bodyMedium, color = WattagamColors.Muted)
+                WalkHeading(stringResource(R.string.auth_nickname_heading), stringResource(R.string.auth_nickname_body))
             }
             WattagamTextField(
                 value = nickname,

@@ -102,10 +102,16 @@ fun GuestbookFullPhoto(url: String?, contentDescription: String, modifier: Modif
 /** 방명록 · GuestbookGrid — 공개 기록 2열 */
 @Composable
 fun GuestbookGrid(items: List<GuestbookCardUiState>, onClick: (String) -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        items.chunked(2).forEach { row ->
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+        items.chunked(2).forEachIndexed { rowIndex, row ->
             Row(horizontalArrangement = Arrangement.spacedBy(WattagamSpacing.Content)) {
-                row.forEach { GuestbookCard(it, Modifier.weight(1f)) { onClick(it.id) } }
+                row.forEachIndexed { column, item ->
+                    GuestbookCard(
+                        item,
+                        Modifier.weight(if (column == 0) 1.08f else 1f).padding(top = if (column == 1) 21.dp else 0.dp),
+                        photoHeight = if (column == rowIndex % 2) 156.dp else 119.dp,
+                    ) { onClick(item.id) }
+                }
                 if (row.size == 1) Spacer(Modifier.weight(1f))
             }
         }
@@ -114,13 +120,18 @@ fun GuestbookGrid(items: List<GuestbookCardUiState>, onClick: (String) -> Unit, 
 
 @Composable
 fun GuestbookCard(item: GuestbookCardUiState, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    GuestbookCard(item, modifier, photoHeight = 120.dp, onClick = onClick)
+}
+
+@Composable
+private fun GuestbookCard(item: GuestbookCardUiState, modifier: Modifier, photoHeight: Dp, onClick: () -> Unit) {
     Column(
         // 글자까지 리퀴드 모양으로 자르면 왼쪽 아래 글자가 잘린다. 둥근 모양은 사진에만 쓴다
         modifier.clickable(onClick = onClick).padding(bottom = 4.dp),
         verticalArrangement = Arrangement.spacedBy(WattagamSpacing.Small),
     ) {
-        GuestbookPhoto(item.imageUrl, item.title)
-        Text(item.title, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        GuestbookPhoto(item.imageUrl, item.title, height = photoHeight)
+        Text(item.title, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Text(item.meta, style = MaterialTheme.typography.bodySmall, color = WattagamColors.Muted, maxLines = 1)
     }
 }

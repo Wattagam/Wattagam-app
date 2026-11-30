@@ -39,10 +39,10 @@ import androidx.compose.ui.unit.dp
 import com.wattagam.app.feature.guestbook.DrawingColor
 import com.wattagam.app.feature.guestbook.DrawingTool
 import com.wattagam.app.ui.theme.WattagamColors
+import com.wattagam.app.ui.theme.WattagamShapes
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.roundToInt
-import com.wattagam.app.ui.theme.WattagamShapes
 
 /** 사진 한 장의 가로:세로 비율 (9:16 세로 사진). 촬영 칸·AR 칸·꾸미기 영역·저장 사진이 모두 이 비율을 쓴다 */
 internal const val EDITOR_ASPECT = 9f / 16f
@@ -64,7 +64,7 @@ private const val STROKE_WIDTH_RATIO = 0.012f
 private const val ERASER_RADIUS_RATIO = 0.04f
 
 internal fun DrawingColor.toColor(): Color = when (this) {
-    DrawingColor.Blue -> WattagamColors.Primary
+    DrawingColor.Blue -> WattagamColors.DrawingBlue
     DrawingColor.Black -> Color(0xFF20252D)
     DrawingColor.Red -> Color(0xFFEF7771)
     DrawingColor.Yellow -> Color(0xFFFFD76B)

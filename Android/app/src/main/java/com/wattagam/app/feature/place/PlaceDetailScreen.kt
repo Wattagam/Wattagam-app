@@ -5,11 +5,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -32,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.wattagam.app.R
 import com.wattagam.app.ui.components.AppTopBar
 import com.wattagam.app.ui.components.ButtonKind
+import com.wattagam.app.ui.components.CampusLandmark
 import com.wattagam.app.ui.components.LocationStatus
 import com.wattagam.app.ui.components.LocationUiState
 import com.wattagam.app.ui.components.PlaceStamp
@@ -91,10 +94,17 @@ fun PlaceDetailScreen(
         Column(Modifier.fillMaxSize().padding(insets).verticalScroll(rememberScrollState())) {
             val photo = placePhoto(uiState.order)
             val stampCaption = stringResource(if (uiState.stamped) R.string.place_stamp_caption_earned else R.string.place_stamp_caption_empty)
+            Row(
+                Modifier.padding(horizontal = WattagamSpacing.Screen, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp),
+            ) {
+                CampusLandmark.forName(uiState.name)?.let { Image(painterResource(it.illustration), null, Modifier.size(51.dp)) }
+                Text(uiState.name, style = MaterialTheme.typography.headlineLarge)
+            }
             if (photo != null) {
                 // 장소 사진 위 오른쪽 아래에 이 장소에서 받을 수 있는 도장을 겹쳐 보여준다
                 Column(Modifier.padding(horizontal = WattagamSpacing.Screen), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.fillMaxWidth().height(200.dp).clip(WattagamShapes.Card)) {
+                    Box(Modifier.fillMaxWidth().height(210.dp).clip(WattagamShapes.Landscape)) {
                         Image(
                             painterResource(photo), stringResource(R.string.place_photo, uiState.name),
                             Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
@@ -130,7 +140,6 @@ fun PlaceDetailScreen(
                         stringResource(R.string.place_order, uiState.courseName, uiState.order),
                         style = MaterialTheme.typography.labelSmall, color = WattagamColors.Muted,
                     )
-                    Text(uiState.name, style = MaterialTheme.typography.headlineLarge)
                     Text(uiState.description, style = MaterialTheme.typography.bodyMedium, color = WattagamColors.Muted)
                 }
                 Text(uiState.highlight, style = MaterialTheme.typography.labelMedium)

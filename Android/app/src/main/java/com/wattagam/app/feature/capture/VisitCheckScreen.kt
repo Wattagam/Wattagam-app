@@ -1,16 +1,17 @@
 package com.wattagam.app.feature.capture
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wattagam.app.R
 import com.wattagam.app.ui.components.*
@@ -75,15 +76,20 @@ fun VisitCheckScreen(state: VisitCheckUiState, onBack: () -> Unit, onRecheck: ()
 @Composable
 fun VisitMapIllustration(placeName: String, outside: Boolean, modifier: Modifier = Modifier) {
     val largeText = LocalDensity.current.fontScale > 1.2f
-    BoxWithConstraints(modifier.fillMaxWidth().height(if (largeText) 260.dp else 196.dp).clip(WattagamShapes.Card).background(Color(0xFFF0F4F0))) {
-        val unit = maxWidth / 364
-        Box(Modifier.offset(y = 132.dp).fillMaxWidth().height(26.dp).background(Color.White))
-        Box(Modifier.offset(x = unit * 86).width(unit * 24).fillMaxHeight().background(Color.White))
-        Box(Modifier.offset(x = unit * 22, y = 26.dp).size(unit * 64, 65.dp).background(Color(0xFFD8E0DF), RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) { RecordingCaption(stringResource(R.string.bc_main_building)) }
-        Box(Modifier.offset(x = unit * 152, y = 26.dp).size(unit * 137, 80.dp).background(Color(0xFFCCD9E9), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) { Text(placeName, Modifier.padding(4.dp), style = if (largeText) MaterialTheme.typography.bodySmall else MaterialTheme.typography.labelMedium) }
-        Box(Modifier.offset(x = unit * 192, y = 107.dp).size(unit * 58, 18.dp).background(WattagamColors.Border, RoundedCornerShape(4.dp)))
-        RecordingIcon(R.drawable.bc_position, Modifier.offset(x = unit * if (outside) 31 else 207, y = 132.dp), size = 26.dp)
-        RecordingCaption(stringResource(R.string.bc_current_location), Modifier.offset(x = unit * if (outside) 12 else 235, y = if (outside) 103.dp else 138.dp).background(Color.White, RoundedCornerShape(8.dp)).padding(horizontal = 4.dp), color = WattagamColors.Primary)
-        RecordingCaption(stringResource(R.string.bc_map_caption), Modifier.align(Alignment.BottomStart).padding(16.dp), color = WattagamColors.Muted)
+    Box(modifier.fillMaxWidth().height(if (largeText) 260.dp else 196.dp).clip(WattagamShapes.Landscape)) {
+        Image(painterResource(R.drawable.walk_terrain), null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
+        Column(Modifier.align(Alignment.TopCenter).padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            CampusLandmark.forName(placeName)?.let { Image(painterResource(it.illustration), null, Modifier.size(48.dp)) }
+            RecordingBadge(placeName)
+        }
+        RecordingBadge(
+            stringResource(R.string.bc_current_location),
+            Modifier.align(if (outside) Alignment.CenterStart else Alignment.CenterEnd).padding(12.dp),
+            icon = R.drawable.bc_position, accent = true,
+        )
+        RecordingCaption(
+            stringResource(R.string.bc_map_caption),
+            Modifier.align(Alignment.BottomStart).padding(12.dp).background(WattagamColors.Surface, WattagamShapes.Small).padding(horizontal = 8.dp),
+        )
     }
 }

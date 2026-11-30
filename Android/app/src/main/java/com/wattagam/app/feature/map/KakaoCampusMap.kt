@@ -2,6 +2,7 @@ package com.wattagam.app.feature.map
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
@@ -35,6 +36,7 @@ import com.kakao.vectormap.label.LabelOptions
 import com.kakao.vectormap.label.LabelStyle
 import com.kakao.vectormap.label.LabelStyles
 import com.wattagam.app.R
+import com.wattagam.app.ui.components.CampusLandmark
 import com.wattagam.app.ui.theme.WattagamColors
 
 /** 서울캠퍼스 세 장소(310관·도서관·청룡연못)가 한 화면에 들어오는 중심과 확대 수준 */
@@ -143,10 +145,7 @@ fun KakaoCampusMap(
     )
 }
 
-/**
- * 지도 핀 이미지. 흰 말풍선 안에 번호 원과 장소 이름을 넣고, 아래 꼬리 끝이 장소 위치를 가리킨다.
- * 도장을 받은 장소는 번호 원을 파란색으로 채우고, 아직이면 테두리만 그린다 (색만으로 구분하지 않게 이름 옆에 '획득' 표시).
- */
+/** 장소 그림과 코스 번호, 획득 상태를 담은 말풍선. 꼬리 끝이 장소 좌표다. */
 private fun placePinBitmap(context: Context, order: Int, name: String, stamped: Boolean): Bitmap {
     val d = context.resources.displayMetrics.density
     val primary = WattagamColors.Primary.toArgb()
@@ -157,19 +156,18 @@ private fun placePinBitmap(context: Context, order: Int, name: String, stamped: 
     val namePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = bold; textSize = 14 * d; color = ink }
     // '획득'은 도장 인주색 (장소 목록·도장판의 도장 자국과 같은 색)
     val badgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = bold; textSize = 11 * d; color = WattagamColors.StampInk.toArgb() }
-    val numberPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = bold; textSize = 13 * d; textAlign = Paint.Align.CENTER; color = if (stamped) android.graphics.Color.WHITE else primary
-    }
+    val label = context.getString(R.string.map_landmark, order, name)
+    val landmark = CampusLandmark.forName(name)
     val badge = if (stamped) context.getString(R.string.earned) else null
 
     val shadow = 4 * d
     val height = 36 * d
     val tail = 8 * d
-    val circle = 24 * d
+    val iconSize = if (landmark != null) 28 * d else 0f
     val padding = 6 * d
     val gap = 8 * d
-    val textWidth = namePaint.measureText(name) + (badge?.let { gap * 0.75f + badgePaint.measureText(it) } ?: 0f)
-    val width = padding + circle + gap + textWidth + padding * 2
+    val textWidth = namePaint.measureText(label) + (badge?.let { gap * 0.75f + badgePaint.measureText(it) } ?: 0f)
+    val width = padding + iconSize + gap + textWidth + padding * 2
 
     val bitmap = createBitmap((width + shadow * 2).toInt(), (height + tail + shadow * 2).toInt())
     val canvas = Canvas(bitmap)
@@ -195,19 +193,16 @@ private fun placePinBitmap(context: Context, order: Int, name: String, stamped: 
     val border = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.5f * d; color = primary }
     canvas.drawPath(bubblePath, border)
 
-    val cx = left + padding + circle / 2
     val cy = top + height / 2
-    if (stamped) {
-        canvas.drawCircle(cx, cy, circle / 2, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = primary })
-    } else {
-        canvas.drawCircle(cx, cy, circle / 2 - 0.75f * d, border)
+    if (landmark != null) {
+        val icon = BitmapFactory.decodeResource(context.resources, landmark.illustration)
+        val bounds = RectF(left + padding, cy - iconSize / 2, left + padding + iconSize, cy + iconSize / 2)
+        canvas.drawBitmap(icon, null, bounds, Paint(Paint.FILTER_BITMAP_FLAG))
     }
-    canvas.drawText(order.toString(), cx, cy - (numberPaint.ascent() + numberPaint.descent()) / 2, numberPaint)
-
-    val textX = left + padding + circle + gap
+    val textX = left + padding + iconSize + gap
     val baseline = cy - (namePaint.ascent() + namePaint.descent()) / 2
-    canvas.drawText(name, textX, baseline, namePaint)
-    if (badge != null) canvas.drawText(badge, textX + namePaint.measureText(name) + gap * 0.75f, baseline, badgePaint)
+    canvas.drawText(label, textX, baseline, namePaint)
+    if (badge != null) canvas.drawText(badge, textX + namePaint.measureText(label) + gap * 0.75f, baseline, badgePaint)
     return bitmap
 }
 

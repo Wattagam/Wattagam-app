@@ -1,12 +1,12 @@
 package com.wattagam.app.ui.components
 
+import androidx.compose.ui.draw.clipToBounds
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -14,8 +14,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -30,7 +34,7 @@ import androidx.compose.ui.unit.sp
 import com.wattagam.app.R
 import com.wattagam.app.ui.theme.*
 
-val RecordingNavy = Color(0xFF102139)
+val RecordingNavy = Color(0xFF122F41)
 
 @Composable
 fun RecordingIcon(@DrawableRes asset: Int, modifier: Modifier = Modifier, size: Dp = 20.dp, tint: Color? = null) {
@@ -46,15 +50,30 @@ fun RecordingTopBar(
     dark: Boolean = false,
     action: @Composable RowScope.() -> Unit = {},
 ) {
-    BoxWithConstraints(modifier.fillMaxWidth()) {
+    BoxWithConstraints(modifier.fillMaxWidth().clipToBounds().drawWithCache {
+        val start = if (dark) RecordingNavy else Color(0xFF325F76)
+        val band = Brush.linearGradient(listOf(start, Color(0xFF44758D)))
+        val contours = List(3) { index ->
+            Path().apply {
+                moveTo(size.width * .52f, size.height * (1.18f + index * .11f))
+                cubicTo(size.width * .72f, size.height * .8f, size.width * .9f, size.height * (.98f + index * .09f),
+                    size.width * 1.1f, size.height * (.3f + index * .11f))
+            }
+        }
+        val stroke = Stroke(2.dp.toPx())
+        onDrawBehind {
+            drawRect(band)
+            contours.forEach { drawPath(it, Color(0x406AC6C4), style = stroke) }
+        }
+    }) {
         val separateAction = maxWidth < 360.dp || LocalDensity.current.fontScale > 1.2f
         Column {
             Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-                    Image(painterResource(if (dark) R.drawable.bc_arrow_light else R.drawable.bc_arrow), stringResource(R.string.back), Modifier.size(24.dp))
+                    Image(painterResource(R.drawable.bc_arrow_light), stringResource(R.string.back), Modifier.size(24.dp))
                 }
-                Text(title, Modifier.weight(1f), color = if (dark) Color.White else WattagamColors.Ink, style = MaterialTheme.typography.titleLarge)
+                Text(title, Modifier.weight(1f), color = Color.White, style = MaterialTheme.typography.titleLarge)
                 if (!separateAction) action()
             }
             if (separateAction) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.End, content = action)
@@ -73,7 +92,7 @@ fun RecordingScaffold(
     contentSpacing: Dp = 12.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val background = if (dark) RecordingNavy else WattagamColors.Surface
+    val background = if (dark) RecordingNavy else WattagamColors.Sky
     CompositionLocalProvider(LocalContentColor provides if (dark) Color.White else WattagamColors.Ink) {
     Column(modifier.fillMaxSize().background(background).safeDrawingPadding().imePadding()) {
         RecordingTopBar(title, onBack, dark = dark, action = topAction)

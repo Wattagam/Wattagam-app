@@ -1,5 +1,11 @@
 package com.wattagam.app.feature.gallery
 
+import com.wattagam.app.ui.components.CampusLandmark
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -118,10 +124,13 @@ fun GuestbookDetailScreen(
                 Text(uiState.message, style = MaterialTheme.typography.bodyLarge)
             }
             HorizontalDivider(color = WattagamColors.Border)
-            Text(
-                stringResource(R.string.gallery_detail_place, uiState.courseName, uiState.placeName),
-                style = MaterialTheme.typography.bodyMedium, color = WattagamColors.Muted,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CampusLandmark.forName(uiState.placeName)?.let { Image(painterResource(it.illustration), null, Modifier.size(32.dp)) }
+                Text(
+                    stringResource(R.string.gallery_detail_place, uiState.courseName, uiState.placeName),
+                    style = MaterialTheme.typography.bodyMedium, color = WattagamColors.Muted,
+                )
+            }
             if (uiState.mine && onDelete != null) {
                 TextButton(onClick = { confirmDelete = true }, modifier = Modifier.fillMaxWidth(), enabled = !working) {
                     Text(stringResource(R.string.gallery_delete), color = WattagamColors.Danger)

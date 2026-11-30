@@ -7,9 +7,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +23,7 @@ import com.wattagam.app.R
 import com.wattagam.app.ui.components.AppTopBar
 import com.wattagam.app.ui.components.ButtonKind
 import com.wattagam.app.ui.components.StatusCard
+import com.wattagam.app.ui.components.WalkHeading
 import com.wattagam.app.ui.components.WattagamButton
 import com.wattagam.app.ui.theme.WattagamColors
 import com.wattagam.app.ui.theme.WattagamSpacing
@@ -60,8 +61,7 @@ fun LocationPermissionScreen(onBack: () -> Unit, onAllow: () -> Unit, onLater: (
             Modifier.fillMaxSize().padding(insets).verticalScroll(rememberScrollState()).padding(WattagamSpacing.Screen),
             verticalArrangement = Arrangement.spacedBy(WattagamSpacing.Content),
         ) {
-            Text(stringResource(R.string.auth_permission_heading), style = MaterialTheme.typography.headlineLarge)
-            Text(stringResource(R.string.auth_permission_body), style = MaterialTheme.typography.bodyMedium, color = WattagamColors.Muted)
+            WalkHeading(stringResource(R.string.auth_permission_heading), stringResource(R.string.auth_permission_body))
             StatusCard(
                 stringResource(R.string.auth_permission_card_title),
                 stringResource(R.string.auth_permission_card_body),
