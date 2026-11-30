@@ -76,7 +76,7 @@ fun VisitCheckScreen(state: VisitCheckUiState, onBack: () -> Unit, onRecheck: ()
 @Composable
 fun VisitMapIllustration(placeName: String, outside: Boolean, modifier: Modifier = Modifier) {
     val largeText = LocalDensity.current.fontScale > 1.2f
-    Box(modifier.fillMaxWidth().height(if (largeText) 260.dp else 196.dp).clip(WattagamShapes.Landscape)) {
+    Box(modifier.fillMaxWidth().height(if (largeText) 260.dp else 196.dp).clip(WattagamShapes.Card)) {
         Image(painterResource(R.drawable.walk_terrain), null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
         Column(Modifier.align(Alignment.TopCenter).padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             CampusLandmark.forName(placeName)?.let { Image(painterResource(it.illustration), null, Modifier.size(48.dp)) }

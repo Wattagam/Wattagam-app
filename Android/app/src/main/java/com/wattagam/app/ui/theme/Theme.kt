@@ -48,10 +48,9 @@ object WattagamSpacing {
 object WattagamShapes {
     val Small = RoundedCornerShape(12.dp)
     val Field = RoundedCornerShape(14.dp)
-    val Button = RoundedCornerShape(topStart = 22.dp, topEnd = 28.dp, bottomEnd = 23.dp, bottomStart = 18.dp)
-    val Card: Shape = LiquidShape(30.dp, 17.dp, 35.dp, 20.dp)
-    val Landscape: Shape = LiquidShape(31.dp, 64.dp, 37.dp, 52.dp)
+    val Card = RoundedCornerShape(24.dp)
     val Pill = RoundedCornerShape(percent = 50)
+    val Button = Pill
     val Cookie: Shape = CookieShape()
 }
 

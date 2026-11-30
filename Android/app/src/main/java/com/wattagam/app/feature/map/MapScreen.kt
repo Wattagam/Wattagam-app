@@ -99,7 +99,7 @@ fun MapScreen(
             if (useKakaoMap && !mapFailed) {
                 KakaoCampusMap(
                     uiState.places, onPlaceClick, onError = { mapFailed = true },
-                    Modifier.fillMaxWidth().aspectRatio(1.10f).clip(WattagamShapes.Landscape),
+                    Modifier.fillMaxWidth().aspectRatio(1.10f).clip(WattagamShapes.Card),
                     myLocation = myLocation,
                 )
             } else {
@@ -132,7 +132,7 @@ private val pinPositions = mapOf(1 to Offset(36f, 174f), 2 to Offset(156f, 106f)
 private fun CampusMap(places: List<MapPlaceUiState>, onPlaceClick: (String) -> Unit) {
     Surface(
         color = Color(0xFFF0F4F0),
-        shape = WattagamShapes.Landscape,
+        shape = WattagamShapes.Card,
         modifier = Modifier.fillMaxWidth().aspectRatio(1.10f),
     ) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
