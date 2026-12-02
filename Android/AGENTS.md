@@ -5,16 +5,22 @@
 - This repository contains a separate Spring Boot project in `backend/`. Android has its own Gradle wrapper and settings. Do not modify backend or root infrastructure for an Android-only task.
 - Product: 왔다감, a native Android campus-tour app for Chung-Ang University. Use Kotlin and Jetpack Compose, a single Activity, and initially one `app` module.
 - Current milestone: Figma-based common components and sample-data screens, then navigation, then real integrations. A showcase is development evidence, not a finished production feature.
-- Design reference: https://www.figma.com/design/YPHFpqR55vNmkvEd4T9t5I?node-id=247-101 (`Compose · 공통 디자인`). Reuse its colors, Noto Sans KR, type hierarchy and shapes. Do not redesign without a product reason.
+- Design reference: https://www.figma.com/design/YPHFpqR55vNmkvEd4T9t5I?node-id=247-101 (`Compose · 공통 디자인`). Reuse its colors, Noto Sans KR and type hierarchy (titles Bold 700, tracking -2% bold / -0.5% other). Shapes follow the default design direction below, not the older square corners.
+
+## Default design direction (기본 디자인 규칙)
+- 왔다감은 네모난 레이아웃 대신 **리퀴드** 모양을 쓴다. 기준 레퍼런스는 Material 3 Expressive (물결·쿠키 모양, 모양 대비, 경쾌한 움직임).
+- 카드·지도·사진에는 네 모서리 반경이 같은 `WattagamShapes.Card`(24dp)를 쓴다. 버튼·칩·하단 탭에는 `Pill`, 입력란에는 `Field`, 작은 표시에는 `Small`을 쓴다. 로고와 도장 등 그림 자체의 테두리는 원래 모양을 살린다.
+- 로고는 `ic_wattagam_logo` (쿠키 모양 배지 + 하트 핀 + 노란 반짝임). 홈(지도)·마이페이지 상단 바는 `AppTopBar(showLogo = true)`, 로그인 등 브랜드 자리는 `BrandMark`. 런처 아이콘은 같은 모양의 적응형 아이콘(`mipmap-anydpi-v26/ic_launcher`)이다.
+- 그라데이션은 피그마 브랜드 색 #3B7CFC → #1848D5 만 쓴다. 꾸밈보다 내용이 먼저이며, 모양만으로 정보를 구분하지 않는다.
 - Resolve conflicts in this order: explicit current user decisions, current agreed product scope, design reference, older PRD/screens. Flag unresolved behavior differences rather than silently adding features.
 
 ## Product invariants
 - No proximity notifications, notification permission or background location monitoring.
-- Exactly four tour places: 정문, 도서관, 청룡탕, 310관. Selection only opens information; it does not prove a visit.
+- Exactly three tour places, in course order: 310관, 도서관, 청룡연못 (정문 removed; server order and radius 75/40/30 m). Selection only opens information; it does not prove a visit.
 - Kakao-only login. No password or guest-auth implementation. Nickname setup remains a UI proposal until its account contract is confirmed.
 - Valid current GPS is required at writing start and final submission. The provisional visit radius is 30 m; freshness/accuracy thresholds require field validation. A previous visit never grants current write access.
 - A successful server guestbook save grants at most one stamp per account/place, four total. Visiting or taking a photo alone grants none. Server results determine real eligibility and stamp state.
-- All saved guestbooks are visible to signed-in app users. No private visibility selector. Record editing/deletion and notifications are outside the current MVP.
+- All saved guestbooks are visible to signed-in app users. No private visibility selector. Authors can edit their own guestbook message (not its photo or place) and delete their own guestbooks; editing never grants a stamp and deletion keeps earned stamps. Notifications are outside the current MVP.
 - AR is for photos with 푸앙이; unsupported devices can use ordinary capture. A saved AR photo must contain the rendered character. No image-recognition visit verification.
 - Preserve drafts on failed submission, expired authentication or location departure. Recheck position before retry; do not automatically upload later from another location.
 
