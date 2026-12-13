@@ -1,20 +1,32 @@
 package com.wattagam.app.feature.place
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -22,12 +34,14 @@ import androidx.compose.ui.unit.dp
 import com.wattagam.app.R
 import com.wattagam.app.ui.components.AppTopBar
 import com.wattagam.app.ui.components.ButtonKind
+import com.wattagam.app.ui.components.CampusLandmark
 import com.wattagam.app.ui.components.LocationStatus
 import com.wattagam.app.ui.components.LocationUiState
-import com.wattagam.app.ui.components.PhotoPlaceholder
+import com.wattagam.app.ui.components.PlaceStamp
 import com.wattagam.app.ui.components.StatusCard
 import com.wattagam.app.ui.components.WattagamButton
 import com.wattagam.app.ui.theme.WattagamColors
+import com.wattagam.app.ui.theme.WattagamShapes
 import com.wattagam.app.ui.theme.WattagamSpacing
 import com.wattagam.app.ui.theme.WattagamTheme
 
@@ -41,7 +55,8 @@ data class PlaceDetailUiState(
     val directions: String,
     val checkpoint: String,
     val stamped: Boolean,
-    val publicCount: Int,
+    /** 공개 기록 수. 서버는 전체 수를 주지 않아 null 이면 수 없이 보여준다 */
+    val publicCount: Int?,
 )
 
 /**
@@ -77,37 +92,71 @@ fun PlaceDetailScreen(
         },
     ) { insets ->
         Column(Modifier.fillMaxSize().padding(insets).verticalScroll(rememberScrollState())) {
-            PhotoPlaceholder(Modifier.padding(horizontal = WattagamSpacing.Screen), height = 200.dp)
+            val photo = placePhoto(uiState.order)
+            val stampCaption = stringResource(if (uiState.stamped) R.string.place_stamp_caption_earned else R.string.place_stamp_caption_empty)
+            Row(
+                Modifier.padding(horizontal = WattagamSpacing.Screen, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp),
+            ) {
+                CampusLandmark.forName(uiState.name)?.let { Image(painterResource(it.illustration), null, Modifier.size(51.dp)) }
+                Text(uiState.name, style = MaterialTheme.typography.headlineLarge)
+            }
+            if (photo != null) {
+                // 장소 사진 위 오른쪽 아래에 이 장소에서 받을 수 있는 도장을 겹쳐 보여준다
+                Column(Modifier.padding(horizontal = WattagamSpacing.Screen), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.fillMaxWidth().height(210.dp).clip(WattagamShapes.Card)) {
+                        Image(
+                            painterResource(photo), stringResource(R.string.place_photo, uiState.name),
+                            Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
+                        )
+                        // 사진 위에서도 도장이 보이게 흰 바탕을 깐다
+                        Box(Modifier.align(Alignment.BottomEnd).padding(12.dp).background(Color.White.copy(alpha = .9f), CircleShape)) {
+                            PlaceStamp(uiState.name, uiState.stamped, size = 72.dp)
+                        }
+                    }
+                    Text(stampCaption, style = MaterialTheme.typography.bodySmall, color = WattagamColors.Muted)
+                }
+            } else {
+                // 사진이 없는 장소는 '사진' 자리 대신 이 장소에서 받을 수 있는 도장을 보여준다
+                Surface(
+                    Modifier.padding(horizontal = WattagamSpacing.Screen).fillMaxWidth().height(200.dp),
+                    shape = WattagamShapes.Card, color = WattagamColors.Soft,
+                ) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(WattagamSpacing.Medium, Alignment.CenterVertically),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        PlaceStamp(uiState.name, uiState.stamped, size = 112.dp)
+                        Text(stampCaption, style = MaterialTheme.typography.bodySmall, color = WattagamColors.Muted)
+                    }
+                }
+            }
             Column(
                 Modifier.padding(WattagamSpacing.Screen),
                 verticalArrangement = Arrangement.spacedBy(WattagamSpacing.Content),
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(
-                            stringResource(R.string.place_order, uiState.courseName, uiState.order),
-                            style = MaterialTheme.typography.labelSmall, color = WattagamColors.Primary,
-                        )
-                        Text(
-                            stringResource(if (uiState.stamped) R.string.earned else R.string.unearned),
-                            style = MaterialTheme.typography.labelSmall, color = WattagamColors.Muted,
-                        )
-                    }
-                    Text(uiState.name, style = MaterialTheme.typography.headlineLarge)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        stringResource(R.string.place_order, uiState.courseName, uiState.order),
+                        style = MaterialTheme.typography.labelSmall, color = WattagamColors.Muted,
+                    )
                     Text(uiState.description, style = MaterialTheme.typography.bodyMedium, color = WattagamColors.Muted)
                 }
                 Text(uiState.highlight, style = MaterialTheme.typography.labelMedium)
-                StatusCard(stringResource(R.string.place_prompt_title), uiState.writingPrompt, Modifier.fillMaxWidth(), highlighted = true)
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                // 작성 도움말은 아직 서버에 없는 항목이라 비어 있으면 숨긴다
+                if (uiState.writingPrompt.isNotBlank()) {
+                    StatusCard(stringResource(R.string.place_prompt_title), uiState.writingPrompt, Modifier.fillMaxWidth())
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.place_directions), style = MaterialTheme.typography.labelLarge)
                     Text(uiState.directions, style = MaterialTheme.typography.bodyMedium, color = WattagamColors.Muted)
                     Text(
                         stringResource(R.string.place_checkpoint, uiState.checkpoint),
-                        style = MaterialTheme.typography.labelSmall, color = WattagamColors.Primary,
+                        style = MaterialTheme.typography.labelSmall, color = WattagamColors.Ink,
                     )
                 }
                 WattagamButton(
-                    stringResource(R.string.place_open_gallery, uiState.publicCount),
+                    uiState.publicCount?.let { stringResource(R.string.place_open_gallery, it) } ?: stringResource(R.string.place_open_gallery_plain),
                     onGalleryClick, Modifier.fillMaxWidth(), kind = ButtonKind.Secondary,
                 )
             }

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -25,6 +24,7 @@ import com.wattagam.app.R
 import com.wattagam.app.ui.components.AppTopBar
 import com.wattagam.app.ui.components.ButtonKind
 import com.wattagam.app.ui.components.StatusCard
+import com.wattagam.app.ui.components.WalkHeading
 import com.wattagam.app.ui.components.WattagamButton
 import com.wattagam.app.ui.theme.WattagamColors
 import com.wattagam.app.ui.theme.WattagamSpacing
@@ -43,6 +43,9 @@ fun SettingsScreen(
     onLogout: () -> Unit,
     onWithdraw: () -> Unit,
     modifier: Modifier = Modifier,
+    /** 서버 탈퇴가 연결된 상태 (샘플 안내 문구를 빼고, 기록 수는 서버가 주지 않아 쓰지 않는다) */
+    serverConnected: Boolean = false,
+    withdrawing: Boolean = false,
 ) {
     var confirmWithdraw by rememberSaveable { mutableStateOf(false) }
 
@@ -54,18 +57,15 @@ fun SettingsScreen(
             Modifier.fillMaxSize().padding(insets).verticalScroll(rememberScrollState()).padding(WattagamSpacing.Screen),
             verticalArrangement = Arrangement.spacedBy(WattagamSpacing.Content),
         ) {
-            Column {
-                Text(nickname, style = MaterialTheme.typography.titleLarge)
-                Text(stringResource(R.string.mypage_settings_account), style = MaterialTheme.typography.bodySmall, color = WattagamColors.Muted)
-            }
+            WalkHeading(nickname, stringResource(R.string.mypage_settings_account))
             WattagamButton(stringResource(R.string.mypage_settings_edit_nickname), onEditNickname, Modifier.fillMaxWidth(), kind = ButtonKind.Secondary)
             StatusCard(
                 stringResource(R.string.mypage_settings_privacy_title),
                 stringResource(R.string.mypage_settings_privacy_body),
-                Modifier.fillMaxWidth(), highlighted = true,
+                Modifier.fillMaxWidth(),
             )
             WattagamButton(stringResource(R.string.mypage_settings_logout), onLogout, Modifier.fillMaxWidth(), kind = ButtonKind.Text)
-            TextButton(onClick = { confirmWithdraw = true }, modifier = Modifier.fillMaxWidth()) {
+            TextButton(onClick = { confirmWithdraw = true }, modifier = Modifier.fillMaxWidth(), enabled = !withdrawing) {
                 Text(stringResource(R.string.mypage_settings_withdraw), color = WattagamColors.Danger)
             }
         }
@@ -75,7 +75,12 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { confirmWithdraw = false },
             title = { Text(stringResource(R.string.mypage_withdraw_title)) },
-            text = { Text(stringResource(R.string.mypage_withdraw_body, nickname, guestbookCount)) },
+            text = {
+                Text(
+                    if (serverConnected) stringResource(R.string.mypage_withdraw_body_server, nickname)
+                    else stringResource(R.string.mypage_withdraw_body, nickname, guestbookCount),
+                )
+            },
             confirmButton = {
                 TextButton(onClick = { confirmWithdraw = false; onWithdraw() }) {
                     Text(stringResource(R.string.mypage_withdraw_confirm), color = WattagamColors.Danger)

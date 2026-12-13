@@ -1,5 +1,6 @@
 package com.wattagam.app.feature.map.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -7,22 +8,27 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.wattagam.app.R
+import com.wattagam.app.ui.components.CampusLandmark
+import com.wattagam.app.ui.components.PlaceStamp
 import com.wattagam.app.ui.theme.WattagamColors
+import com.wattagam.app.ui.theme.WattagamShapes
 import com.wattagam.app.ui.theme.WattagamSizes
 import com.wattagam.app.ui.theme.WattagamSpacing
 import com.wattagam.app.ui.theme.WattagamTheme
+
+internal val PlaceListIconSize = 42.dp
 
 /**
  * 장소 · PlaceListItem.
@@ -41,29 +47,28 @@ fun PlaceListItem(
         modifier
             .fillMaxWidth()
             .heightIn(min = WattagamSizes.TouchTarget)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(WattagamShapes.Field)
             .clickable(onClick = onClick)
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(WattagamSpacing.Medium),
     ) {
-        Surface(color = WattagamColors.PrimarySoft, shape = RoundedCornerShape(8.dp)) {
+        val landmark = CampusLandmark.forName(name)
+        if (landmark != null) Image(painterResource(landmark.illustration), null, Modifier.size(PlaceListIconSize))
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.map_landmark, order, name), style = MaterialTheme.typography.labelLarge)
+            // 서버 장소 목록에는 확인 지점 이름이 없어 비어 있을 수 있다
+            if (hint.isNotBlank()) Text(hint, style = MaterialTheme.typography.bodySmall, color = WattagamColors.Muted)
+        }
+        // 받은 도장은 작은 도장 자국으로, 색만으로 구분하지 않도록 글자도 함께
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (stamped) PlaceStamp(name, earned = true, size = 24.dp, showName = false)
             Text(
-                order.toString(),
-                style = MaterialTheme.typography.labelSmall, color = WattagamColors.Primary,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                stringResource(if (stamped) R.string.earned else R.string.unearned),
+                style = MaterialTheme.typography.bodySmall,
+                color = if (stamped) WattagamColors.StampInk else WattagamColors.Muted,
             )
         }
-        Column(Modifier.weight(1f)) {
-            Text(name, style = MaterialTheme.typography.labelLarge)
-            Text(hint, style = MaterialTheme.typography.bodySmall, color = WattagamColors.Muted)
-        }
-        // 색만으로 구분하지 않도록 글자로 상태 표시
-        Text(
-            stringResource(if (stamped) R.string.earned else R.string.unearned),
-            style = MaterialTheme.typography.bodySmall,
-            color = if (stamped) WattagamColors.Primary else WattagamColors.Muted,
-        )
     }
 }
 

@@ -1,6 +1,7 @@
 package com.wattagam.app.feature.mypage
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
@@ -30,15 +31,17 @@ import androidx.compose.ui.unit.dp
 import com.wattagam.app.R
 import com.wattagam.app.ui.components.AppTopBar
 import com.wattagam.app.ui.components.BottomNavigation
+import com.wattagam.app.ui.components.ButtonKind
 import com.wattagam.app.ui.components.GuestbookCardUiState
 import com.wattagam.app.ui.components.GuestbookGrid
 import com.wattagam.app.ui.components.MainTab
 import com.wattagam.app.ui.components.StampBoard
 import com.wattagam.app.ui.components.StampUiState
 import com.wattagam.app.ui.components.StatusCard
+import com.wattagam.app.ui.components.WalkHeading
 import com.wattagam.app.ui.components.WattagamButton
-import com.wattagam.app.ui.components.ButtonKind
 import com.wattagam.app.ui.theme.WattagamColors
+import com.wattagam.app.ui.theme.WattagamShapes
 import com.wattagam.app.ui.theme.WattagamSizes
 import com.wattagam.app.ui.theme.WattagamSpacing
 import com.wattagam.app.ui.theme.WattagamTheme
@@ -66,11 +69,13 @@ fun MyPageScreen(
 
     Scaffold(
         modifier,
-        containerColor = WattagamColors.Soft,
+        containerColor = WattagamColors.Sky,
+        contentColor = WattagamColors.Ink,
         topBar = {
             AppTopBar(
                 stringResource(R.string.mypage_title), backLabel = null, onBack = {}, modifier = Modifier.statusBarsPadding(),
                 actionLabel = stringResource(R.string.mypage_settings), onAction = onSettingsClick,
+                showLogo = true,
             )
         },
         bottomBar = { BottomNavigation(MainTab.MyPage, onTabSelect) },
@@ -79,13 +84,9 @@ fun MyPageScreen(
             Modifier.fillMaxSize().padding(insets).verticalScroll(rememberScrollState()).padding(WattagamSpacing.Screen),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            Text(stringResource(R.string.mypage_heading, uiState.nickname), style = MaterialTheme.typography.headlineLarge)
-            Text(
-                stringResource(R.string.mypage_count, uiState.guestbooks.size),
-                style = MaterialTheme.typography.bodyMedium, color = WattagamColors.Muted,
-            )
+            WalkHeading(stringResource(R.string.mypage_heading, uiState.nickname), stringResource(R.string.mypage_count, uiState.guestbooks.size))
             StampBoard(uiState.stamps, Modifier.fillMaxWidth())
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PlaceFilterChip(stringResource(R.string.mypage_filter_all), filter == null) { filter = null }
                 uiState.stamps.forEach { stamp ->
                     PlaceFilterChip(stamp.name, filter == stamp.placeId) { filter = stamp.placeId }
@@ -108,16 +109,20 @@ fun MyPageScreen(
 private fun PlaceFilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(24.dp),
+        shape = WattagamShapes.Pill,
         color = if (selected) WattagamColors.Ink else WattagamColors.Surface,
-        modifier = Modifier.heightIn(min = WattagamSizes.TouchTarget).semantics { this.selected = selected },
+        modifier = Modifier.semantics { this.selected = selected },
     ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.labelSmall,
-            color = if (selected) WattagamColors.Surface else WattagamColors.Muted,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 15.dp),
-        )
+        Box(
+            modifier = Modifier.heightIn(min = WattagamSizes.TouchTarget).padding(horizontal = 16.dp, vertical = 8.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                label,
+                style = MaterialTheme.typography.labelSmall,
+                color = if (selected) WattagamColors.Surface else WattagamColors.Muted,
+            )
+        }
     }
 }
 
@@ -130,12 +135,12 @@ private fun MyPagePreview() {
             MyPageUiState(
                 "하늘",
                 listOf(
-                    StampUiState("gate", "정문", true), StampUiState("library", "도서관", true),
-                    StampUiState("pond", "청룡탕", false), StampUiState("310", "310관", false),
+                    StampUiState("310", "310관", true), StampUiState("library", "도서관", true),
+                    StampUiState("pond", "청룡연못", false),
                 ),
                 listOf(
                     MyGuestbookUiState("library", GuestbookCardUiState("g1", "햇살까지 기억할 오후", "도서관 · 2026. 10. 27.")),
-                    MyGuestbookUiState("gate", GuestbookCardUiState("g7", "산책의 시작은 가볍게", "정문 · 2026. 10. 27.")),
+                    MyGuestbookUiState("310", GuestbookCardUiState("g7", "산책의 시작은 가볍게", "310관 · 2026. 10. 27.")),
                 ),
             ),
             onSettingsClick = {}, onGuestbookClick = {}, onTabSelect = {},
