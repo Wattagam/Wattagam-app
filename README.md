@@ -4,6 +4,10 @@
 
 Wattagam is an Android photo guestbook for Chung-Ang University's Seoul campus. Each stop has its own gallery. Open the map to see what other visitors left behind, then visit a stop to add a photo of your own.
 
+**[Download the Android APK (v1.1.3)](https://github.com/Wattagam/Wattagam-app/releases/download/v1.1.3/Wattagam_v1.1.3.apk)**
+
+Open the downloaded APK on your Android device and follow the installation prompts.
+
 [Try the demo](#try-the-android-demo) · [Tech stack](#tech-stack) · [Run the backend](#run-the-backend) · [Connect the app](#connect-the-app-to-the-api) · [Tests](#tests)
 
 ## A walk with Puang
